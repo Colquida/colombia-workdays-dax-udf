@@ -1,0 +1,13 @@
+{
+    "$schema": "https://raw.githubusercontent.com/sql-bi/daxlib/refs/heads/main/schemas/manifest/1.0.0/manifest.1.0.0.schema.json",
+    "id": "Colquida.Holidays.Colombia",
+    "version": "1.1.0",
+    "authors": "Jonathan La Torre",
+    "description": "Colombian national holidays (Emiliani Law, Easter-based holidays, Law 2578 of 2026) and business-day functions: is-workday, workdays between dates, add workdays.",
+    "tags": "DAX,UDF,Holidays,Workdays,BusinessDays,Calendar,Colombia,SLA",
+    "releaseNotes": "Initial DAX Lib release: holidays from 1984 onward with validity ranges, custom non-working days, optional Saturday workdays, English and official Spanish names.",
+    "projectUrl": "https://github.com/Colquida/colombia-workdays-dax-udf",
+    "repositoryUrl": "https://github.com/sql-bi/daxlib/tree/main/packages/c/colquida.holidays.colombia",
+    "icon": "/icon.png",
+    "readme": "/README.md"
+}
