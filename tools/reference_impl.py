@@ -1,15 +1,23 @@
-"""Implementación de referencia en Python que replica EXACTAMENTE la lógica DAX.
-Sirve para validar reglas y calcular los valores esperados de las pruebas."""
+"""Python reference implementation of the DAX library.
+
+It follows the same rules as the DAX functions, step by step, so it can be used to
+cross-check them and to compute the expected values of the unit tests.
+See tools/validate.py for the checks described in ALGORITHMS.md.
+"""
 from datetime import date, timedelta
+from functools import lru_cache
 
-CHIQ_DESDE, CHIQ_HASTA = 2026, 9999
-PISO = 1984
+# Law 2578 of 2026 (Our Lady of Chiquinquirá): years in which it applies
+CHIQUINQUIRA_FROM, CHIQUINQUIRA_TO = 2026, 9999
+# Law 51 of 1983 (Emiliani Law) applies from 1984
+FIRST_YEAR = 1984
 
 
-def pascua(y):
-    a = y % 19
-    b = y // 100
-    c = y % 100
+def easter(year):
+    """Easter Sunday, anonymous Gregorian algorithm (Meeus/Jones/Butcher)."""
+    a = year % 19
+    b = year // 100
+    c = year % 100
     d = b // 4
     e = b % 4
     f = (b + 8) // 25
@@ -19,69 +27,80 @@ def pascua(y):
     k = c % 4
     l = (32 + 2 * e + 2 * i - h - k) % 7
     m = (a + 11 * h + 22 * l) // 451
-    mes = (h + l - 7 * m + 114) // 31
-    dia = (h + l - 7 * m + 114) % 31 + 1
-    return date(y, mes, dia)
+    month = (h + l - 7 * m + 114) // 31
+    day = (h + l - 7 * m + 114) % 31 + 1
+    return date(year, month, day)
 
 
-def a_lunes(d):
-    dow = d.isoweekday()  # 1 = lunes ... 7 = domingo (igual que WEEKDAY(x, 2))
+def move_to_monday(d):
+    """Emiliani Law: keep Mondays, move any other day to the following Monday."""
+    dow = d.isoweekday()  # 1 = Monday ... 7 = Sunday, same as WEEKDAY(x, 2) in DAX
     return d if dow == 1 else d + timedelta(days=8 - dow)
 
 
-def festivos(y):
-    p = pascua(y)
+def holidays(year):
+    """List of (date, name, rule) for Colombia's national holidays in a year."""
+    p = easter(year)
     td = timedelta
-    filas = [
-        (date(y, 1, 1), "Año Nuevo", "Fijo", True),
-        (a_lunes(date(y, 1, 6)), "Reyes Magos", "Ley Emiliani", True),
-        (a_lunes(date(y, 3, 19)), "San José", "Ley Emiliani", True),
-        (p - td(3), "Jueves Santo", "Pascua", True),
-        (p - td(2), "Viernes Santo", "Pascua", True),
-        (date(y, 5, 1), "Día del Trabajo", "Fijo", True),
-        (p + td(43), "Ascensión del Señor", "Pascua + Emiliani", True),
-        (p + td(64), "Corpus Christi", "Pascua + Emiliani", True),
-        (p + td(71), "Sagrado Corazón", "Pascua + Emiliani", True),
-        (a_lunes(date(y, 6, 29)), "San Pedro y San Pablo", "Ley Emiliani", True),
-        (a_lunes(date(y, 7, 9)), "Virgen de Chiquinquirá", "Ley Emiliani (Ley 2578 de 2026)", CHIQ_DESDE <= y <= CHIQ_HASTA),
-        (date(y, 7, 20), "Día de la Independencia", "Fijo", True),
-        (date(y, 8, 7), "Batalla de Boyacá", "Fijo", True),
-        (a_lunes(date(y, 8, 15)), "Asunción de la Virgen", "Ley Emiliani", True),
-        (a_lunes(date(y, 10, 12)), "Día de la Raza", "Ley Emiliani", True),
-        (a_lunes(date(y, 11, 1)), "Todos los Santos", "Ley Emiliani", True),
-        (a_lunes(date(y, 11, 11)), "Independencia de Cartagena", "Ley Emiliani", True),
-        (date(y, 12, 8), "Inmaculada Concepción", "Fijo", True),
-        (date(y, 12, 25), "Navidad", "Fijo", True),
+    rows = [
+        (date(year, 1, 1), "Año Nuevo", "Fixed", True),
+        (move_to_monday(date(year, 1, 6)), "Reyes Magos", "Emiliani Law", True),
+        (move_to_monday(date(year, 3, 19)), "San José", "Emiliani Law", True),
+        (p - td(3), "Jueves Santo", "Easter", True),
+        (p - td(2), "Viernes Santo", "Easter", True),
+        (date(year, 5, 1), "Día del Trabajo", "Fixed", True),
+        (p + td(43), "Ascensión del Señor", "Easter + Emiliani", True),
+        (p + td(64), "Corpus Christi", "Easter + Emiliani", True),
+        (p + td(71), "Sagrado Corazón", "Easter + Emiliani", True),
+        (move_to_monday(date(year, 6, 29)), "San Pedro y San Pablo", "Emiliani Law", True),
+        (move_to_monday(date(year, 7, 9)), "Virgen de Chiquinquirá", "Emiliani Law",
+         CHIQUINQUIRA_FROM <= year <= CHIQUINQUIRA_TO),
+        (date(year, 7, 20), "Día de la Independencia", "Fixed", True),
+        (date(year, 8, 7), "Batalla de Boyacá", "Fixed", True),
+        (move_to_monday(date(year, 8, 15)), "Asunción de la Virgen", "Emiliani Law", True),
+        (move_to_monday(date(year, 10, 12)), "Día de la Raza", "Emiliani Law", True),
+        (move_to_monday(date(year, 11, 1)), "Todos los Santos", "Emiliani Law", True),
+        (move_to_monday(date(year, 11, 11)), "Independencia de Cartagena", "Emiliani Law", True),
+        (date(year, 12, 8), "Inmaculada Concepción", "Fixed", True),
+        (date(year, 12, 25), "Navidad", "Fixed", True),
     ]
-    return [(f, n, r) for f, n, r, aplica in filas if aplica and y >= PISO]
+    return [(d, name, rule) for d, name, rule, applies in rows if applies and year >= FIRST_YEAR]
 
 
-def es_festivo(d):
-    return d in {f for f, _, _ in festivos(d.year)}
+@lru_cache(maxsize=None)
+def _holiday_dates(year):
+    return frozenset(d for d, _, _ in holidays(year))
 
 
-def es_laborable(d, sab=False):
+def is_holiday(d):
+    return d in _holiday_dates(d.year)
+
+
+def is_working_weekday(d, saturday_is_workday=False):
     dow = d.isoweekday()
-    return dow <= 5 or (sab and dow == 6)
+    return dow <= 5 or (saturday_is_workday and dow == 6)
 
 
-def es_habil(d, sab=False):
-    return es_laborable(d, sab) and not es_festivo(d)
+def is_workday(d, saturday_is_workday=False):
+    return is_working_weekday(d, saturday_is_workday) and not is_holiday(d)
 
 
-def dias_habiles_entre(i, f, sab=False):
-    if f <= i:
+def workdays_between(start, end, saturday_is_workday=False):
+    """Workdays in (start, end]: the start date is not counted, the end date is."""
+    if end <= start:
         return 0
-    return sum(1 for k in range(1, (f - i).days + 1) if es_habil(i + timedelta(k), sab))
+    return sum(1 for k in range(1, (end - start).days + 1)
+               if is_workday(start + timedelta(k), saturday_is_workday))
 
 
-def sumar_dias_habiles(d, n, sab=False):
+def add_workdays(d, n, saturday_is_workday=False):
+    """Adds n workdays (subtracts if n is negative)."""
     if n == 0:
         return d
-    paso = 1 if n > 0 else -1
-    cuenta, x = 0, d
-    while cuenta < abs(n):
-        x += timedelta(paso)
-        if es_habil(x, sab):
-            cuenta += 1
+    step = 1 if n > 0 else -1
+    count, x = 0, d
+    while count < abs(n):
+        x += timedelta(step)
+        if is_workday(x, saturday_is_workday):
+            count += 1
     return x

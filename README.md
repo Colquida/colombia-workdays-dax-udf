@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <b>Español</b> · <a href="README.en.md">English</a>
+  <b>Español</b> | <a href="README.en.md">English</a>
 </p>
 
 <p align="center">
@@ -22,11 +22,11 @@
 </p>
 
 <p align="center">
-  <a href="#por-qué">Por qué</a> ·
-  <a href="#inicio-rápido">Inicio rápido</a> ·
-  <a href="#funciones">Funciones</a> ·
-  <a href="#ejemplos">Ejemplos</a> ·
-  <a href="#personalizar">Personalizar</a> ·
+  <a href="#por-qué">Por qué</a> |
+  <a href="#inicio-rápido">Inicio rápido</a> |
+  <a href="#funciones">Funciones</a> |
+  <a href="#ejemplos">Ejemplos</a> |
+  <a href="#personalizar">Personalizar</a> |
   <a href="#cómo-funciona">Cómo funciona</a>
 </p>
 
@@ -34,7 +34,9 @@
 
 ## Por qué
 
-Si mides SLA, tiempos de respuesta o fechas límite en días hábiles, la forma de contar los días cambia el resultado. Con los mismos 557 tickets, el porcentaje que cumple el SLA va de 39 % a 81,5 %:
+Estaba enfrentando un reto en mi área de trabajo: cada vez que un festivo se cruzaba con un plazo, teníamos que calcular a mano en qué día hábil debía realizarse una acción. Por ejemplo, el sexto día hábil de diciembre de 2026 es el 9 de diciembre, porque el 8 es festivo. Con esta librería basta con `CO.SumarDiasHabiles ( DATE ( 2026, 11, 30 ), 6 )`.
+
+Por otra parte, si mides SLA, tiempos de respuesta o fechas límite en días hábiles, la forma de contar los días cambia el resultado. Con los mismos 557 tickets, el porcentaje que cumple el SLA va de 39 % a 81,5 %:
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/img/sla-es-dark.png">
@@ -43,7 +45,9 @@ Si mides SLA, tiempos de respuesta o fechas límite en días hábiles, la forma 
 
 <sub>Datos sintéticos de la demo (`es/Tickets_demo.csv`): 557 tickets cerrados entre junio y agosto de 2026.</sub>
 
-Las tablas de festivos copiadas a mano se desactualizan: el festivo de la Virgen de Chiquinquirá (13 de julio de 2026) lo creó una ley en junio de 2026. Esta librería no guarda fechas, guarda **reglas**, así que funciona para 2026, 2027 y los años que vengan.
+Las tablas de festivos copiadas a mano se desactualizan: el festivo de la Virgen de Chiquinquirá (13 de julio de 2026) lo creó una ley en junio de 2026. Esta librería calcula los festivos a partir de las reglas que los definen (la Pascua, la Ley Emiliani y las leyes vigentes), así que no hay que actualizar ninguna lista cada año.
+
+Por eso decidí publicar este proyecto, para ayudar a otros desarrolladores de BI en Colombia que enfrenten el mismo reto.
 
 ## Inicio rápido
 
@@ -72,13 +76,13 @@ FechaLimite = CO.SumarDiasHabiles ( Tickets[FechaApertura], 5 )
 
 ## Qué incluye
 
-- **Pascua** y sus festivos: Jueves y Viernes Santo, Ascensión, Corpus Christi y Sagrado Corazón.
-- **Ley Emiliani** (Ley 51 de 1983): traslada al lunes los festivos que corresponden.
-- **Virgen de Chiquinquirá** (Ley 2578 de 2026): 9 de julio, trasladable al lunes.
-- **Vigencia por festivo:** si una ley crea o elimina un festivo, cambias un año y la historia se conserva.
-- **Reglas propias:** días no hábiles de tu empresa (24 y 31 de diciembre, días cívicos decretados…).
-- **Dos festivos el mismo día** (como el 30 de junio de 2025) y **sábados hábiles** opcionales.
-- **39 pruebas unitarias** en DAX, validadas contra los calendarios oficiales de 2025 a 2027.
+- Pascua y sus festivos: Jueves y Viernes Santo, Ascensión, Corpus Christi y Sagrado Corazón.
+- Ley Emiliani (Ley 51 de 1983): traslada al lunes los festivos que corresponden.
+- Virgen de Chiquinquirá (Ley 2578 de 2026): 9 de julio, trasladable al lunes.
+- Vigencia por festivo: si una ley crea o elimina un festivo, cambias un año y la historia se conserva.
+- Reglas propias: días no hábiles de tu empresa (por ejemplo el 24 o el 31 de diciembre, o un día cívico decretado).
+- Dos festivos el mismo día (como el 30 de junio de 2025) y sábados hábiles opcionales.
+- 39 pruebas unitarias en DAX, validadas contra los calendarios oficiales de 2025 a 2027.
 
 ## Funciones
 
@@ -87,15 +91,15 @@ FechaLimite = CO.SumarDiasHabiles ( Tickets[FechaApertura], 5 )
 | `CO.EsDiaHabil(fecha, [sabadoHabil])` | Laborable y no festivo ni día propio | `CO.EsDiaHabil(Tabla[Fecha])` |
 | `CO.DiasHabilesEntre(inicio, fin, [sabadoHabil])` | Días hábiles en `(inicio, fin]` | SLA, tiempos de respuesta |
 | `CO.SumarDiasHabiles(fecha, n, [sabadoHabil])` | Suma o resta `n` días hábiles | Fecha límite de un trámite |
-| `CO.EsFestivo(fecha)` | ¿Es festivo nacional? | `CO.EsFestivo(DATE(2026,7,13))` → TRUE |
+| `CO.EsFestivo(fecha)` | ¿Es festivo nacional? | `CO.EsFestivo(DATE(2026,7,13))` da TRUE |
 | `CO.NombreFestivo(fecha)` | Nombre del festivo nacional | `"Virgen de Chiquinquirá"` |
-| `CO.Festivos(anio)` | Tabla: `[Fecha]`, `[Festivo]`, `[Regla]` | `CO.Festivos(2027)` → 19 filas |
+| `CO.Festivos(anio)` | Tabla: `[Fecha]`, `[Festivo]`, `[Regla]` | `CO.Festivos(2027)` da 19 filas |
 | `CO.DiasNoHabiles(anio)` | Festivos + reglas propias: `[Fecha]`, `[Motivo]`, `[Tipo]` | Para auditar tu calendario |
 | `CO.MotivoDiaNoHabil(fecha)` | Motivo (festivo o regla propia) | `"Nochebuena (política interna)"` |
-| `CO.Pascua(anio)` | Domingo de Pascua | `CO.Pascua(2027)` → 28-mar-2027 |
-| `CO.TrasladarALunes(fecha)` | Regla Emiliani | `6-ene-2026` → `12-ene-2026` |
+| `CO.Pascua(anio)` | Domingo de Pascua | `CO.Pascua(2027)` da 28-mar-2027 |
+| `CO.TrasladarALunes(fecha)` | Regla Emiliani | `6-ene-2026` pasa a `12-ene-2026` |
 | `CO.VersionLibreria()` | Versión instalada | `"1.1.0"` |
-| `CO.Regla.DiasNoHabilesExtra(anio)` | **Personalizable:** días propios | Vacía por defecto |
+| `CO.Regla.DiasNoHabilesExtra(anio)` | Personalizable: días propios | Vacía por defecto |
 
 Las funciones `CO.Interno.*` son auxiliares: no las llames directamente.
 
@@ -104,7 +108,7 @@ Las funciones `CO.Interno.*` son auxiliares: no las llames directamente.
 <details>
 <summary><b>Tabla calendario dinámica con festivos</b></summary>
 
-Modelado → Nueva tabla. Empieza en el año de tu primer dato y termina dos años después del actual; se recalcula en cada actualización:
+Modelado > Nueva tabla. Empieza en el año de tu primer dato y termina dos años después del actual; se recalcula en cada actualización:
 
 ```dax
 Calendario =
@@ -202,7 +206,7 @@ Tickets cerrados = CALCULATE ( COUNTROWS ( Tickets ), NOT ISBLANK ( Tickets[Fech
 | Tabla de festivos sin el 13-jul-2026 | 78,6 % |
 | **Días hábiles reales (CO.DiasHabiles)** | **81,5 %** |
 
-**Truco para la demo:** cambia el `2026` de Chiquinquirá (`VigenteDesde`) por `2027`, actualiza el modelo y verás cómo caen los indicadores cuando "se te olvida" el festivo del 13 de julio. Luego déjalo como estaba.
+Truco para la demo: cambia el `2026` de Chiquinquirá (`VigenteDesde`) por `2027`, actualiza el modelo y verás cómo caen los indicadores cuando "se te olvida" el festivo del 13 de julio. Luego déjalo como estaba.
 
 </details>
 
@@ -211,9 +215,9 @@ Tickets cerrados = CALCULATE ( COUNTROWS ( Tickets ), NOT ISBLANK ( Tickets[Fech
 
 | Pregunta | Dónde va | Cuándo se calcula |
 |---|---|---|
-| ¿Este **día** es hábil? ¿Qué festivo es? | Columna en el **calendario** | Una vez, al actualizar |
-| ¿Cuántos días hábiles tardó **esta fila**? ¿Cuál es su fecha límite? | Columna en tu **tabla de hechos** | Una vez, al actualizar |
-| ¿Cuántos días hábiles tiene **lo que estoy filtrando**? ¿Cómo va el mes? | **Medida** | Cada vez que se filtra un visual |
+| ¿Este día es hábil? ¿Qué festivo es? | Columna en el calendario | Una vez, al actualizar |
+| ¿Cuántos días hábiles tardó esta fila? ¿Cuál es su fecha límite? | Columna en tu tabla de hechos | Una vez, al actualizar |
+| ¿Cuántos días hábiles tiene lo que estoy filtrando? ¿Cómo va el mes? | Medida | Cada vez que se filtra un visual |
 
 ```dax
 Días hábiles = CALCULATE ( COUNTROWS ( Calendario ), Calendario[EsDiaHabil] = TRUE () )
@@ -231,13 +235,13 @@ Proyección cierre de mes =
     ) * [Días hábiles del mes]
 ```
 
-**Rendimiento:** las funciones calculan los festivos al vuelo, así que son portables. Para tablas de hechos muy grandes, materializa `EsDiaHabil` en tu tabla calendario y cuenta con `CALCULATE` sobre el calendario: **la función calcula, la tabla materializa.**
+Rendimiento: las funciones calculan los festivos al vuelo, así que son portables. Para tablas de hechos muy grandes, materializa `EsDiaHabil` en tu tabla calendario y cuenta con `CALCULATE` sobre el calendario.
 
 </details>
 
 ## Personalizar
 
-**Días no hábiles propios.** Edita solo `CO.Regla.DiasNoHabilesExtra`. Cada fila es `( Fecha, Motivo, ¿Aplica? )`:
+Días no hábiles propios. Edita solo `CO.Regla.DiasNoHabilesExtra`. Cada fila es `( Fecha, Motivo, ¿Aplica? )`:
 
 ```dax
 ( DATE ( anio, 1, 1 ), "(plantilla vacía)", FALSE () )
@@ -245,23 +249,22 @@ Proyección cierre de mes =
 , ( DATE ( 2027, 3, 15 ), "Día cívico decretado", anio = 2027 )          // solo 2027
 ```
 
-Estos días cuentan como no hábiles en `CO.EsDiaHabil`, `CO.DiasHabilesEntre` y `CO.SumarDiasHabiles`, pero **no** en `CO.EsFestivo`, que sigue siendo solo el calendario nacional.
+Estos días cuentan como no hábiles en `CO.EsDiaHabil`, `CO.DiasHabilesEntre` y `CO.SumarDiasHabiles`, pero no en `CO.EsFestivo`, que sigue siendo solo el calendario nacional.
 
-**Si cambia la ley.** Cada festivo en `CO.Festivos` tiene `VigenteDesde` y `VigenteHasta`. Si la Corte Constitucional tumba la Ley 2578 con efecto desde 2027, cambias el `9999` de Chiquinquirá por `2026`: el 13 de julio de 2026 se conserva como festivo y desaparece desde 2027.
+Si cambia la ley. Cada festivo en `CO.Festivos` tiene `VigenteDesde` y `VigenteHasta`. Si la Corte Constitucional tumba la Ley 2578 con efecto desde 2027, cambias el `9999` de Chiquinquirá por `2026`: el 13 de julio de 2026 se conserva como festivo y desaparece desde 2027.
 
-> [!TIP]
-> Separar el núcleo (`CO.*`) de tus reglas (`CO.Regla.*`) te permite actualizar sin perder tus ajustes: guarda una copia de tu `CO.Regla.DiasNoHabilesExtra` y vuelve a pegarla después de actualizar.
+Separar el núcleo (`CO.*`) de tus reglas (`CO.Regla.*`) te permite actualizar sin perder tus ajustes: guarda una copia de tu `CO.Regla.DiasNoHabilesExtra` y vuelve a pegarla después de actualizar.
 
 <details>
 <summary>¿Vienes de la v1.0?</summary>
 
-Actualizar no borra funciones viejas. Elimina a mano `CO.Regla.ChiquinquiraDesde` y `CO.Interno.FechasFestivas` en el Explorador de modelos → Funciones.
+Actualizar no borra funciones viejas. Elimina a mano `CO.Regla.ChiquinquiraDesde` y `CO.Interno.FechasFestivas` en el Explorador de modelos > Funciones.
 
 </details>
 
 ## Cómo funciona
 
-La explicación completa está en [es/ALGORITMOS.md](es/ALGORITMOS.md): el cálculo de la Pascua paso a paso, la Ley Emiliani, las vigencias, el conteo y la suma de días hábiles, y cómo se validó (la Pascua coincide con una librería independiente en todos los años de 1900 a 2200).
+La explicación completa está en [es/ALGORITMOS.md](es/ALGORITMOS.md): el cálculo de la Pascua paso a paso, la Ley Emiliani, las vigencias, el conteo y la suma de días hábiles, y cómo se validó. Esas comprobaciones se pueden repetir con `python tools/validate.py`.
 
 <details>
 <summary>Estructura del repositorio</summary>
@@ -271,7 +274,7 @@ es/        Versión en español: funciones, pruebas, instalador TMDL, algoritmos
 en/        Versión en inglés (mismos archivos, nombres en inglés)
 daxlib/    Paquete para DAX Lib, generado a partir de la versión en inglés
 docs/      Imágenes del README
-tools/     Generadores e implementación de referencia en Python
+tools/     Generadores, implementación de referencia en Python y validate.py
 ```
 
 `tools/build_tmdl.py` genera los `functions.tmdl` a partir de los archivos `.dax`, y `tools/build_daxlib.py` genera el paquete de DAX Lib. Edita siempre los `.dax` y vuelve a generar. Si guardas tu reporte como proyecto de Power BI (`.pbip`), las funciones quedan en `definition/functions.tmdl`, listas para control de versiones.
@@ -280,7 +283,7 @@ tools/     Generadores e implementación de referencia en Python
 
 ## Próximamente en DAX Lib
 
-La versión en inglés se publicará en [DAX Lib](https://daxlib.org) como el paquete **`Colquida.Holidays.Colombia`**, con las mismas funciones bajo ese prefijo (`Colquida.Holidays.Colombia.IsWorkday`, `…WorkdaysBetween`, `…AddWorkdays`…).
+La versión en inglés se publicará en [DAX Lib](https://daxlib.org) como el paquete `Colquida.Holidays.Colombia`, con las mismas funciones bajo ese prefijo (por ejemplo, `Colquida.Holidays.Colombia.IsWorkday`).
 
 ## Aviso legal
 
@@ -291,10 +294,10 @@ Fuentes: Ley 51 de 1983 (Ley Emiliani), traslado de festivos al lunes; Ley 2578 
 
 ## Autor
 
-**Jonathan La Torre** · [@Colquida](https://github.com/Colquida)
+Jonathan Torres Benítez ([@Colquida](https://github.com/Colquida))
 
-Si te sirve, deja una ⭐ en el repositorio. Si encuentras un error o quieres adaptarla a otro país, abre un *issue*.
+Si encuentras un error o quieres adaptarla a otro país, abre un *issue*.
 
 ## Licencia
 
-[MIT](LICENSE). Úsala, mejórala y compártela.
+[MIT](LICENSE).

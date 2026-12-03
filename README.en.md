@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <a href="README.md">Español</a> · <b>English</b>
+  <a href="README.md">Español</a> | <b>English</b>
 </p>
 
 <p align="center">
@@ -22,11 +22,11 @@
 </p>
 
 <p align="center">
-  <a href="#why">Why</a> ·
-  <a href="#quick-start">Quick start</a> ·
-  <a href="#functions">Functions</a> ·
-  <a href="#examples">Examples</a> ·
-  <a href="#customize">Customize</a> ·
+  <a href="#why">Why</a> |
+  <a href="#quick-start">Quick start</a> |
+  <a href="#functions">Functions</a> |
+  <a href="#examples">Examples</a> |
+  <a href="#customize">Customize</a> |
   <a href="#how-it-works">How it works</a>
 </p>
 
@@ -34,7 +34,9 @@
 
 ## Why
 
-If you measure SLAs, response times or deadlines in business days, the way you count days changes the result. With the same 557 tickets, the share that meets the SLA ranges from 39% to 81.5%:
+I was facing a challenge in my area at work: whenever a holiday overlapped a deadline, we had to work out by hand on which business day an action should take place. For example, the sixth business day of December 2026 is December 9, because December 8 is a holiday. With this library, that is just `CO.AddWorkdays ( DATE ( 2026, 11, 30 ), 6 )`.
+
+Beyond that, if you measure SLAs, response times or deadlines in business days, the way you count days changes the result. With the same 557 tickets, the share that meets the SLA ranges from 39% to 81.5%:
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/img/sla-en-dark.png">
@@ -43,7 +45,9 @@ If you measure SLAs, response times or deadlines in business days, the way you c
 
 <sub>Synthetic demo data (`en/Tickets_demo.csv`): 557 tickets closed between June and August 2026.</sub>
 
-Hand-copied holiday tables go stale: the Our Lady of Chiquinquirá holiday (July 13, 2026) was created by a law passed in June 2026. This library doesn't store dates, it stores **rules**, so it works for 2026, 2027 and every year after.
+Hand-copied holiday tables go stale: the Our Lady of Chiquinquirá holiday (July 13, 2026) was created by a law passed in June 2026. This library calculates holidays from the rules that define them (Easter, the Emiliani Law and the laws in force), so there is no list to update every year.
+
+That's why I decided to publish this project: to help other BI developers working with Colombian business calendars who face the same challenge.
 
 ## Quick start
 
@@ -72,14 +76,14 @@ Deadline = CO.AddWorkdays ( Tickets[OpenDate], 5 )
 
 ## What's included
 
-- **Easter** and its holidays: Maundy Thursday, Good Friday, Ascension, Corpus Christi and Sacred Heart.
-- **Emiliani Law** (Law 51 of 1983): moves the relevant holidays to the following Monday.
-- **Our Lady of Chiquinquirá** (Law 2578 of 2026): July 9, moved to Monday.
-- **Validity per holiday:** if a law creates or removes a holiday, you change one year and history is preserved.
-- **Custom rules:** your company's own non-working days (Dec 24 and 31, decreed civic days…).
-- **Two holidays on the same day** (like June 30, 2025) and optional **Saturday workdays**.
-- Holiday names **in English plus the official Spanish name**.
-- **40 unit tests** in DAX, checked against the official 2025–2027 calendars.
+- Easter and its holidays: Maundy Thursday, Good Friday, Ascension, Corpus Christi and Sacred Heart.
+- Emiliani Law (Law 51 of 1983): moves the relevant holidays to the following Monday.
+- Our Lady of Chiquinquirá (Law 2578 of 2026): July 9, moved to Monday.
+- Validity per holiday: if a law creates or removes a holiday, you change one year and history is preserved.
+- Custom rules: your company's own non-working days (for example Dec 24 or 31, or a decreed civic day).
+- Two holidays on the same day (like June 30, 2025) and optional Saturday workdays.
+- Holiday names in English plus the official Spanish name.
+- 40 unit tests in DAX, checked against the official 2025-2027 calendars.
 
 ## Functions
 
@@ -88,15 +92,15 @@ Deadline = CO.AddWorkdays ( Tickets[OpenDate], 5 )
 | `CO.IsWorkday(inputDate, [saturdayIsWorkday])` | Weekday that is neither a holiday nor a custom day | `CO.IsWorkday(Table[Date])` |
 | `CO.WorkdaysBetween(startDate, endDate, [saturdayIsWorkday])` | Workdays in `(start, end]` | SLAs, response times |
 | `CO.AddWorkdays(inputDate, workdays, [saturdayIsWorkday])` | Adds or subtracts workdays | Deadline of a process |
-| `CO.IsHoliday(inputDate)` | Is it a national holiday? | `CO.IsHoliday(DATE(2026,7,13))` → TRUE |
+| `CO.IsHoliday(inputDate)` | Is it a national holiday? | `CO.IsHoliday(DATE(2026,7,13))` returns TRUE |
 | `CO.HolidayName(inputDate)` | Name of the national holiday | `"Our Lady of Chiquinquirá"` |
-| `CO.Holidays(yearNumber)` | Table: `[Date]`, `[Holiday]`, `[LocalName]`, `[Rule]` | `CO.Holidays(2027)` → 19 rows |
+| `CO.Holidays(yearNumber)` | Table: `[Date]`, `[Holiday]`, `[LocalName]`, `[Rule]` | `CO.Holidays(2027)` returns 19 rows |
 | `CO.NonWorkingDays(yearNumber)` | Holidays + custom rules: `[Date]`, `[Reason]`, `[Type]` | To audit your calendar |
 | `CO.NonWorkingReason(inputDate)` | Reason (holiday or custom rule) | `"Christmas Eve (company policy)"` |
-| `CO.Easter(yearNumber)` | Easter Sunday | `CO.Easter(2027)` → 2027-03-28 |
-| `CO.MoveToMonday(inputDate)` | Emiliani rule | `2026-01-06` → `2026-01-12` |
+| `CO.Easter(yearNumber)` | Easter Sunday | `CO.Easter(2027)` returns 2027-03-28 |
+| `CO.MoveToMonday(inputDate)` | Emiliani rule | `2026-01-06` becomes `2026-01-12` |
 | `CO.LibraryVersion()` | Installed version | `"1.1.0"` |
-| `CO.Rule.ExtraNonWorkingDays(yearNumber)` | **Customizable:** your own days | Empty by default |
+| `CO.Rule.ExtraNonWorkingDays(yearNumber)` | Customizable: your own days | Empty by default |
 
 `CO.Internal.*` functions are helpers: don't call them directly.
 
@@ -105,7 +109,7 @@ Deadline = CO.AddWorkdays ( Tickets[OpenDate], 5 )
 <details>
 <summary><b>Dynamic calendar table with holidays</b></summary>
 
-Modeling → New table. It starts in the year of your first record and ends two years after the current one; it recalculates on every refresh:
+Modeling > New table. It starts in the year of your first record and ends two years after the current one; it recalculates on every refresh:
 
 ```dax
 Calendar =
@@ -203,7 +207,7 @@ Closed tickets = CALCULATE ( COUNTROWS ( Tickets ), NOT ISBLANK ( Tickets[CloseD
 | Holiday table missing 2026-07-13 | 78.6% |
 | **Real business days (CO.Workdays)** | **81.5%** |
 
-**Demo trick:** change Chiquinquirá's `2026` (`ValidFrom`) to `2027`, update the model and watch the KPIs drop when you "forget" the July 13 holiday. Then change it back.
+Demo trick: change Chiquinquirá's `2026` (`ValidFrom`) to `2027`, update the model and watch the KPIs drop when you "forget" the July 13 holiday. Then change it back.
 
 </details>
 
@@ -212,9 +216,9 @@ Closed tickets = CALCULATE ( COUNTROWS ( Tickets ), NOT ISBLANK ( Tickets[CloseD
 
 | Question | Where it goes | When it's computed |
 |---|---|---|
-| Is this **day** a workday? Which holiday is it? | Column in the **calendar** | Once, on refresh |
-| How many workdays did **this row** take? What's its deadline? | Column in your **fact table** | Once, on refresh |
-| How many workdays are in **what I'm filtering**? How's the month going? | **Measure** | Every time a visual is filtered |
+| Is this day a workday? Which holiday is it? | Column in the calendar | Once, on refresh |
+| How many workdays did this row take? What's its deadline? | Column in your fact table | Once, on refresh |
+| How many workdays are in what I'm filtering? How's the month going? | Measure | Every time a visual is filtered |
 
 ```dax
 Workdays = CALCULATE ( COUNTROWS ( 'Calendar' ), 'Calendar'[IsWorkday] = TRUE () )
@@ -232,13 +236,13 @@ Month-end forecast =
     ) * [Workdays in month]
 ```
 
-**Performance:** the functions compute holidays on the fly, so they're portable. For very large fact tables, materialize `IsWorkday` in your calendar table and count with `CALCULATE` over the calendar: **the function computes, the table materializes.**
+Performance: the functions compute holidays on the fly, so they're portable. For very large fact tables, materialize `IsWorkday` in your calendar table and count with `CALCULATE` over the calendar.
 
 </details>
 
 ## Customize
 
-**Your own non-working days.** Only edit `CO.Rule.ExtraNonWorkingDays`. Each row is `( Date, Reason, Applies? )`:
+Your own non-working days. Only edit `CO.Rule.ExtraNonWorkingDays`. Each row is `( Date, Reason, Applies? )`:
 
 ```dax
 ( DATE ( yearNumber, 1, 1 ), "(empty template)", FALSE () )
@@ -246,16 +250,15 @@ Month-end forecast =
 , ( DATE ( 2027, 3, 15 ), "Decreed civic day", yearNumber = 2027 )             // 2027 only
 ```
 
-These days count as non-working in `CO.IsWorkday`, `CO.WorkdaysBetween` and `CO.AddWorkdays`, but **not** in `CO.IsHoliday`, which remains the national calendar only.
+These days count as non-working in `CO.IsWorkday`, `CO.WorkdaysBetween` and `CO.AddWorkdays`, but not in `CO.IsHoliday`, which remains the national calendar only.
 
-**If the law changes.** Each holiday in `CO.Holidays` has `ValidFrom` and `ValidTo`. If the Constitutional Court strikes down Law 2578 with effect from 2027, replace Chiquinquirá's `9999` with `2026`: July 13, 2026 remains a holiday and it disappears from 2027 on.
+If the law changes. Each holiday in `CO.Holidays` has `ValidFrom` and `ValidTo`. If the Constitutional Court strikes down Law 2578 with effect from 2027, replace Chiquinquirá's `9999` with `2026`: July 13, 2026 remains a holiday and it disappears from 2027 on.
 
-> [!TIP]
-> Keeping the core (`CO.*`) separate from your rules (`CO.Rule.*`) lets you upgrade without losing your settings: keep a copy of your `CO.Rule.ExtraNonWorkingDays` and paste it back after upgrading.
+Keeping the core (`CO.*`) separate from your rules (`CO.Rule.*`) lets you upgrade without losing your settings: keep a copy of your `CO.Rule.ExtraNonWorkingDays` and paste it back after upgrading.
 
 ## How it works
 
-The full explanation is in [en/ALGORITHMS.md](en/ALGORITHMS.md): Easter step by step, the Emiliani Law, validity ranges, counting and adding workdays, and how it was validated (Easter matches an independent library for every year from 1900 to 2200).
+The full explanation is in [en/ALGORITHMS.md](en/ALGORITHMS.md): Easter step by step, the Emiliani Law, validity ranges, counting and adding workdays, and how it was validated. Those checks can be reproduced with `python tools/validate.py`.
 
 <details>
 <summary>Repository structure</summary>
@@ -265,7 +268,7 @@ es/        Spanish version: functions, tests, TMDL installer, algorithms, sample
 en/        English version (same files, English names)
 daxlib/    DAX Lib package, generated from the English version
 docs/      README images
-tools/     Build scripts and Python reference implementation
+tools/     Build scripts, Python reference implementation and validate.py
 ```
 
 `tools/build_tmdl.py` builds each `functions.tmdl` from the `.dax` files, and `tools/build_daxlib.py` builds the DAX Lib package. Always edit the `.dax` files and rebuild. If you save your report as a Power BI project (`.pbip`), the functions end up in `definition/functions.tmdl`, ready for version control.
@@ -274,7 +277,7 @@ tools/     Build scripts and Python reference implementation
 
 ## Coming soon to DAX Lib
 
-The English version will be published on [DAX Lib](https://daxlib.org) as the **`Colquida.Holidays.Colombia`** package, with the same functions under that prefix (`Colquida.Holidays.Colombia.IsWorkday`, `…WorkdaysBetween`, `…AddWorkdays`…).
+The English version will be published on [DAX Lib](https://daxlib.org) as the `Colquida.Holidays.Colombia` package, with the same functions under that prefix (for example, `Colquida.Holidays.Colombia.IsWorkday`).
 
 ## Disclaimer
 
@@ -285,10 +288,10 @@ Sources: Law 51 of 1983 (Emiliani Law), moving holidays to Monday; Law 2578 of 2
 
 ## Author
 
-**Jonathan La Torre** · [@Colquida](https://github.com/Colquida)
+Jonathan Torres Benítez ([@Colquida](https://github.com/Colquida))
 
-If it helps you, leave a ⭐ on the repository. If you find a bug or want to adapt it to another country, open an *issue*.
+If you find a bug or want to adapt it to another country, open an *issue*.
 
 ## License
 
-[MIT](LICENSE). Use it, improve it and share it.
+[MIT](LICENSE).

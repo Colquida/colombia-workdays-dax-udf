@@ -2,7 +2,7 @@
 
 Usage (from the repository root):
   python tools/build_daxlib.py --publisher Colquida --version 1.1.0 \
-      --author "Jonathan La Torre" --project-url https://github.com/Colquida/colombia-workdays-dax-udf
+      --author "Jonathan Torres Benítez" --project-url https://github.com/Colquida/colombia-workdays-dax-udf
 
   All arguments are optional: the defaults below are this project's values.
 
@@ -21,7 +21,7 @@ import sys
 p = argparse.ArgumentParser()
 p.add_argument("--publisher", default="Colquida", help="PascalCase publisher prefix")
 p.add_argument("--version", default="1.1.0")
-p.add_argument("--author", default="Jonathan La Torre")
+p.add_argument("--author", default="Jonathan Torres Benítez")
 p.add_argument("--project-url", default="https://github.com/Colquida/colombia-workdays-dax-udf")
 a = p.parse_args()
 
